@@ -6,7 +6,7 @@ from contextlib import contextmanager
 import gradio as gr
 
 from gradio_client import Client
-from gradio_client.snippet import _stringify_py, generate_code_snippets
+from gradio_client.snippet import _represent_value, _stringify_py, generate_code_snippets
 
 
 @contextmanager
@@ -112,3 +112,7 @@ class TestStringifyPy:
         value = [datetime.date(2026, 6, 15)]
         result = _stringify_py(value)
         assert "2026-06-15" in result
+
+    def test_list_string_representation_handles_datetime(self):
+        result = _represent_value([datetime.datetime(2026, 1, 1)], "List[str]", "js")
+        assert "2026-01-01" in result

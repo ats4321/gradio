@@ -1,6 +1,7 @@
 """Centralized code snippet generation for Gradio API endpoints. Generates Python, JavaScript, and cURL code snippets from API info dicts."""
 
 import copy
+import datetime
 import json
 import re
 from typing import Any
@@ -69,6 +70,8 @@ def _stringify_py(obj: Any) -> str:
             return f"{_UNQUOTED}True" if o else f"{_UNQUOTED}False"
         if isinstance(o, str) and o.startswith("handle_file(") and o.endswith(")"):
             return f"{_UNQUOTED}{o}"
+        if isinstance(o, (datetime.datetime, datetime.date)):
+            return o.isoformat()
         if isinstance(o, (list, tuple)):
             return [_prepare(item) for item in o]
         if isinstance(o, dict):
@@ -102,7 +105,7 @@ def _represent_value(value: Any, python_type: str | None, lang: str) -> str:
             return "True" if value else "False"
         return str(value).lower() if isinstance(value, bool) else str(value)
     if python_type == "List[str]":
-        return json.dumps(value)
+        return json.dumps(value, default=str)
     if python_type.startswith("Literal['"):
         return f'"{value}"'
 
